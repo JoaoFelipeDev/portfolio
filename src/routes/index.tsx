@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Blocks, BriefcaseBusiness, Code2, GraduationCap, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Blocks, BriefcaseBusiness, Code2, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ProjectPreview } from "@/components/project-preview";
@@ -25,7 +25,16 @@ function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [missingRepoOpen, setMissingRepoOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
+
+  const openProjectRepo = (project: Project) => {
+    if (project.repoUrl) {
+      window.open(project.repoUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setMissingRepoOpen(true);
+  };
 
   useEffect(() => {
     document.documentElement.classList.add("js");
@@ -104,6 +113,7 @@ function Index() {
         </a>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">{navigation.map(item => <a className={`nav-link ${activeSection === item.id ? "nav-active" : ""}`} href={`#${item.id}`} key={item.id}>{item.label}</a>)}</nav>
         <div className="flex items-center justify-end gap-2">
+          <Button variant="ghost" size="icon" asChild><a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub de João Felipe" title="GitHub"><Github /></a></Button>
           <Button variant="ghost" size="icon" asChild><a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de João Felipe" title="LinkedIn"><Linkedin /></a></Button>
           <Button className="md:hidden" variant="ghost" size="icon" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} aria-controls="mobile-navigation">{menuOpen ? <X /> : <Menu />}</Button>
         </div>
@@ -124,18 +134,25 @@ function Index() {
       </section>
 
       <section id="projetos" className="section-block page-container">
-        <div className="section-heading reveal"><div><p className="section-label"><span>01 /</span> PROJETOS</p><h2 className="font-display">Do código à experiência<span className="text-primary">.</span></h2></div><span className="section-side-note">Projetos da minha trajetória profissional <ArrowDownRight size={20} /></span></div>
+        <div className="section-heading reveal"><div><p className="section-label"><span>01 /</span> PROJETOS</p><h2 className="font-display">Do código à experiência<span className="text-primary">.</span></h2></div><span className="section-side-note">Repositórios públicos no GitHub <ArrowDownRight size={20} /></span></div>
         <div className="projects-grid">
           {projects.map((project, index) => <article className="project-card reveal" key={project.title}>
-            <button className="project-image-button" aria-label={`Ver detalhes de ${project.title}`} onClick={() => setSelectedProject(project)}>
+            <button className="project-image-button" aria-label={`Abrir ${project.title} no GitHub`} onClick={() => openProjectRepo(project)}>
               {project.image ? <img className="project-real-image" src={project.image} alt={`Captura de tela autorizada de ${project.title}`} loading="lazy" /> : <ProjectPreview kind={project.icon} />}
-              <span className="project-example-label">ILUSTRAÇÃO CONCEITUAL</span><span className="project-image-arrow"><ArrowUpRight size={22} /></span>
+              <span className="project-example-label">{project.image ? "CAPTURA" : "ILUSTRAÇÃO CONCEITUAL"}</span><span className="project-image-arrow"><ArrowUpRight size={22} /></span>
             </button>
             <div className="project-title-row"><h3>{project.title}</h3><span>0{index + 1}</span></div>
             <div className="project-meta"><span>{project.company}</span><span>{project.period}</span></div>
             <p className="project-description">{project.description}</p>
             <div className="project-tags">{project.tech.map(tech => <span key={tech}>{tech}</span>)}</div>
-            <div className="project-links"><Button variant="link" className="h-auto p-0" onClick={() => setSelectedProject(project)}>Ver detalhes <ArrowUpRight /></Button><span className="project-professional"><BriefcaseBusiness /> Projeto profissional</span></div>
+            <div className="project-links">
+              <Button variant="link" className="h-auto p-0" onClick={() => setSelectedProject(project)}>Ver detalhes <ArrowUpRight /></Button>
+              {project.repoUrl ? (
+                <a className="project-repo-link" href={project.repoUrl} target="_blank" rel="noopener noreferrer"><Github /> GitHub</a>
+              ) : (
+                <button type="button" className="project-repo-link" onClick={() => setMissingRepoOpen(true)}><BriefcaseBusiness /> Código privado</button>
+              )}
+            </div>
           </article>)}
         </div>
       </section>
@@ -161,7 +178,7 @@ function Index() {
         <div className="contact-heading"><h2 className="font-display">Vamos construir<br />algo <span className="text-primary">juntos?</span></h2><a href={`mailto:${profile.email}`} className="contact-arrow" aria-label="Enviar e-mail para João Felipe"><ArrowUpRight strokeWidth={1} /></a></div>
         <div className="contact-bottom">
           <div><p className="text-muted-foreground">Tem uma ideia ou um projeto em mente?</p><a className="email-link link-underline" href={`mailto:${profile.email}`}><Mail size={19} />{profile.email}<ArrowUpRight size={19} /></a><p className="contact-location"><MapPin size={14} />{profile.location}</p></div>
-          <div className="contact-socials"><Button variant="ghost" asChild><a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin /> LinkedIn <ArrowUpRight /></a></Button><Button variant="ghost" asChild><a href={profile.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp <ArrowUpRight /></a></Button></div>
+          <div className="contact-socials"><Button variant="ghost" asChild><a href={profile.github} target="_blank" rel="noopener noreferrer"><Github /> GitHub <ArrowUpRight /></a></Button><Button variant="ghost" asChild><a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin /> LinkedIn <ArrowUpRight /></a></Button><Button variant="ghost" asChild><a href={profile.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp <ArrowUpRight /></a></Button></div>
         </div>
       </section>
     </main>
@@ -174,7 +191,29 @@ function Index() {
         <p className="text-sm text-muted-foreground">{selectedProject.description}</p>
         <ul className="project-detail-list">{selectedProject.details.map(detail => <li key={detail}><ArrowUpRight size={15} />{detail}</li>)}</ul>
         <div className="project-tags">{selectedProject.tech.map(tech => <span key={tech}>{tech}</span>)}</div>
+        {selectedProject.repoUrl ? (
+          <Button variant="portfolio" className="mt-4 w-full sm:w-auto" asChild>
+            <a href={selectedProject.repoUrl} target="_blank" rel="noopener noreferrer"><Github /> Abrir no GitHub <ArrowUpRight /></a>
+          </Button>
+        ) : (
+          <Button variant="portfolioOutline" className="mt-4 w-full sm:w-auto" onClick={() => { setSelectedProject(null); setMissingRepoOpen(true); }}>
+            Por que não há link?
+          </Button>
+        )}
       </>}</DialogContent>
+    </Dialog>
+    <Dialog open={missingRepoOpen} onOpenChange={setMissingRepoOpen}>
+      <DialogContent className="project-dialog">
+        <DialogTitle>Repositório indisponível</DialogTitle>
+        <DialogDescription>
+          Este projeto não tem um link público. O código pertence ao cliente ou ainda não foi publicado no GitHub.
+        </DialogDescription>
+        <p className="text-sm text-muted-foreground">
+          Os demos e produtos abertos estão listados na seção Projetos e no perfil
+          {" "}
+          <a className="link-underline" href={profile.github} target="_blank" rel="noopener noreferrer">github.com/JoaoFelipeDev</a>.
+        </p>
+      </DialogContent>
     </Dialog>
   </>;
 }
