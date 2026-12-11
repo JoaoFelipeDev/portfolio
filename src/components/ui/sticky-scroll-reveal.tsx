@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { m, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
@@ -61,7 +61,7 @@ export const StickyScroll = ({
       <div className="relative flex flex-1 items-start">
         <div className="w-full max-w-xl">
           {content.map((item, index) => (
-            <motion.div
+            <m.div
               key={`${item.title}-${index}`}
               className="experience-sticky-item"
               initial={reduceMotion ? false : { opacity: 0.35, y: 18 }}
@@ -82,13 +82,13 @@ export const StickyScroll = ({
               <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground md:text-[15px]">
                 {item.description}
               </p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>
 
       <div className="experience-sticky-panel">
-        <motion.div
+        <m.div
           layout={!reduceMotion}
           style={{ background: backgroundGradient }}
           className={cn(
@@ -97,7 +97,7 @@ export const StickyScroll = ({
           )}
           transition={{ duration: reduceMotion ? 0 : 0.35, ease: "easeOut" }}
         >
-          <motion.div
+          <m.div
             key={activeCard}
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -105,8 +105,8 @@ export const StickyScroll = ({
             className="relative z-10 flex h-full flex-col justify-between p-6 md:p-7"
           >
             {content[activeCard]?.content ?? null}
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       </div>
     </div>
   );

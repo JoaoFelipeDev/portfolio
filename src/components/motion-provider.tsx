@@ -1,10 +1,14 @@
-import { LazyMotion, domAnimation } from "motion/react";
+import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import type { ReactNode } from "react";
 
 /**
- * Carrega features de animação sob demanda (domAnimation).
- * Sem `strict` para que componentes que usam `motion.*` (Magic UI etc.) continuem válidos.
+ * Carrega features sob demanda (domMax: animações + layout)
+ * e respeita prefers-reduced-motion em toda a árvore.
  */
 export function MotionProvider({ children }: { children: ReactNode }) {
-  return <LazyMotion features={domAnimation}>{children}</LazyMotion>;
+  return (
+    <LazyMotion features={domMax} strict>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LazyMotion>
+  );
 }

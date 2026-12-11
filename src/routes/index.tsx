@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Github, Linkedin, Menu, X } from "lucide-react";
 import { AboutSection } from "@/components/about-section";
 import { ContactSection } from "@/components/contact-section";
@@ -97,7 +97,7 @@ function Index() {
           <img className="brand-logo" src="/logo-jf.jpg" alt="" width={112} height={112} decoding="async" />
           <span className="brand-name">João Felipe</span>
         </a>
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">{navigation.map(item => <a className={`nav-link ${activeSection === item.id ? "nav-active" : ""}`} href={`#${item.id}`} key={item.id}>{item.label}</a>)}</nav>
+        <nav className="hidden items-center gap-4 lg:gap-8 md:flex" aria-label="Navegação principal">{navigation.map(item => <a className={`nav-link ${activeSection === item.id ? "nav-active" : ""}`} href={`#${item.id}`} key={item.id}>{item.label}</a>)}</nav>
         <div className="flex items-center justify-end gap-2">
           <Button variant="ghost" size="icon" asChild><a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub de João Felipe" title="GitHub"><Github /></a></Button>
           <Button variant="ghost" size="icon" asChild><a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de João Felipe" title="LinkedIn"><Linkedin /></a></Button>
@@ -125,7 +125,7 @@ function Index() {
               >
                 <span>{filter.label} ({filterCounts[filter.id]})</span>
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="underline"
                     className="project-filter-underline"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
@@ -138,7 +138,7 @@ function Index() {
         <div className="projects-grid">
           <AnimatePresence mode="popLayout">
             {visibleProjects.map((project, index) => (
-              <motion.article
+              <m.article
                 layout
                 className={`project-card reveal${project.featured ? " project-card--featured" : ""}`}
                 key={project.title}
@@ -163,7 +163,7 @@ function Index() {
                     <button type="button" className="project-repo-link" onClick={() => setMissingRepoOpen(true)}><BriefcaseBusiness /> Código privado</button>
                   )}
                 </div>
-              </motion.article>
+              </m.article>
             ))}
           </AnimatePresence>
         </div>
@@ -178,26 +178,33 @@ function Index() {
       <a href="#inicio" className="link-underline">Topo</a>
     </footer>
     <Dialog open={selectedProject !== null} onOpenChange={open => { if (!open) setSelectedProject(null); }}>
-      <DialogContent className="project-dialog">{selectedProject && <>
+      <DialogContent
+        className="project-dialog"
+        aria-label={selectedProject ? `Detalhes do projeto ${selectedProject.title}` : "Detalhes do projeto"}
+      >
+        {selectedProject && <>
         <DialogTitle>{selectedProject.title}</DialogTitle>
         <DialogDescription>{selectedProject.company} · {selectedProject.period}. Ilustração conceitual, sem telas ou dados internos.</DialogDescription>
         <ProjectPreview kind={selectedProject.icon} />
         <p className="text-sm text-muted-foreground">{selectedProject.description}</p>
-        <ul className="project-detail-list">{selectedProject.details.map(detail => <li key={detail}><ArrowUpRight size={15} />{detail}</li>)}</ul>
+        <ul className="project-detail-list">{selectedProject.details.map(detail => <li key={detail}><ArrowUpRight size={15} aria-hidden="true" />{detail}</li>)}</ul>
         <div className="project-tags">{selectedProject.tech.map(tech => <span key={tech}>{tech}</span>)}</div>
         {selectedProject.repoUrl ? (
           <Button variant="portfolio" className="mt-4 w-full sm:w-auto" asChild>
-            <a href={selectedProject.repoUrl} target="_blank" rel="noopener noreferrer"><Github /> Abrir no GitHub <ArrowUpRight /></a>
+            <a href={selectedProject.repoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${selectedProject.title} no GitHub`}>
+              <Github aria-hidden="true" /> Abrir no GitHub <ArrowUpRight aria-hidden="true" />
+            </a>
           </Button>
         ) : (
-          <Button variant="portfolioOutline" className="mt-4 w-full sm:w-auto" onClick={() => { setSelectedProject(null); setMissingRepoOpen(true); }}>
+          <Button variant="portfolioOutline" className="mt-4 w-full sm:w-auto" onClick={() => { setSelectedProject(null); setMissingRepoOpen(true); }} aria-label="Explicar por que não há link público">
             Por que não há link?
           </Button>
         )}
-      </>}</DialogContent>
+      </>}
+      </DialogContent>
     </Dialog>
     <Dialog open={missingRepoOpen} onOpenChange={setMissingRepoOpen}>
-      <DialogContent className="project-dialog">
+      <DialogContent className="project-dialog" aria-label="Repositório indisponível">
         <DialogTitle>Repositório indisponível</DialogTitle>
         <DialogDescription>
           Este projeto não tem um link público. O código pertence ao cliente ou ainda não foi publicado no GitHub.

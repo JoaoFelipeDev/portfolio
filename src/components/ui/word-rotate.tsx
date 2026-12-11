@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react"
 import {
   AnimatePresence,
-  motion,
+  m,
   MotionConfig,
+  useReducedMotion,
   type MotionProps,
 } from "motion/react"
 
@@ -29,27 +30,29 @@ export function WordRotate({
   className,
 }: WordRotateProps) {
   const [index, setIndex] = useState(0)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
+    if (reduceMotion || words.length <= 1) return
+
     const interval = setInterval(() => {
       setIndex((prevIndex) => (prevIndex + 1) % words.length)
     }, duration)
 
-    // Clean up interval on unmount
     return () => clearInterval(interval)
-  }, [words, duration])
+  }, [words, duration, reduceMotion])
 
   return (
     <div className={cn("overflow-hidden py-2", className)}>
       <MotionConfig reducedMotion="user">
         <AnimatePresence mode="wait">
-          <motion.span
+          <m.span
             key={words[index]}
             className="inline-block w-full"
-            {...motionProps}
+            {...(reduceMotion ? { initial: false } : motionProps)}
           >
             {words[index]}
-          </motion.span>
+          </m.span>
         </AnimatePresence>
       </MotionConfig>
     </div>

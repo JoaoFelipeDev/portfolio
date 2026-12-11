@@ -4,10 +4,10 @@ import {
   type FC,
   type ReactNode,
 } from "react"
-import { motion, MotionValue, useScroll, useTransform } from "motion/react"
+import { m, MotionValue, useReducedMotion, useScroll, useTransform } from "motion/react"
 
 import { cn } from "@/lib/utils"
-import { prefersReducedMotion, springSoft } from "@/lib/motion"
+import { springSoft } from "@/lib/motion"
 
 export interface TextRevealProps extends ComponentPropsWithoutRef<"div"> {
   children: string
@@ -24,19 +24,19 @@ export const TextReveal: FC<TextRevealProps> = ({
   const { scrollYProgress } = useScroll({
     target: sectionRef,
   })
+  const reduce = useReducedMotion()
 
   if (typeof children !== "string") {
     throw new Error("TextReveal: children must be a string")
   }
 
   const words = children.split(" ")
-  const reduce = prefersReducedMotion()
 
   if (variant === "inline") {
     return (
       <span className={cn("hero-inline-reveal", className)}>
         {words.map((word, i) => (
-          <motion.span
+          <m.span
             key={`${word}-${i}`}
             className="hero-inline-word"
             initial={reduce ? false : { opacity: 0, y: 18 }}
@@ -47,7 +47,7 @@ export const TextReveal: FC<TextRevealProps> = ({
             }}
           >
             {word}
-          </motion.span>
+          </m.span>
         ))}
       </span>
     )
@@ -91,12 +91,12 @@ const Word: FC<WordProps> = ({ children, progress, range }) => {
   return (
     <span className="xl:lg-3 relative mx-1 lg:mx-1.5">
       <span className="absolute opacity-30">{children}</span>
-      <motion.span
+      <m.span
         style={{ opacity: opacity }}
         className="text-[#D99B56]"
       >
         {children}
-      </motion.span>
+      </m.span>
     </span>
   )
 }

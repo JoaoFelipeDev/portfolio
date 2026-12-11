@@ -43,6 +43,7 @@ export function ContactSection() {
           shimmerColor="#fff7eb"
           shimmerDuration="2.4s"
           borderRadius="4px"
+          aria-label={`Enviar e-mail para ${profile.email}`}
           onClick={() => {
             window.location.href = `mailto:${profile.email}`;
           }}
@@ -59,6 +60,7 @@ export function ContactSection() {
           className="contact-copy"
           onClick={copyEmail}
           aria-live="polite"
+          aria-label={copied ? "E-mail copiado" : `Copiar e-mail ${profile.email}`}
         >
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {copied ? "E-mail copiado" : "Copiar e-mail"}
@@ -72,17 +74,32 @@ export function ContactSection() {
 
       <div className="contact-socials">
         <Button variant="ghost" asChild>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer">
-            <Github /> GitHub
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub de João Felipe"
+          >
+            <Github aria-hidden="true" /> GitHub
           </a>
         </Button>
         <Button variant="ghost" asChild>
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-            <Linkedin /> LinkedIn
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn de João Felipe"
+          >
+            <Linkedin aria-hidden="true" /> LinkedIn
           </a>
         </Button>
         <Button variant="ghost" asChild>
-          <a href={profile.whatsapp} target="_blank" rel="noopener noreferrer">
+          <a
+            href={profile.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp de João Felipe"
+          >
             <WhatsAppIcon /> WhatsApp
           </a>
         </Button>

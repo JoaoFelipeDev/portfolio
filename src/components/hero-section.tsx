@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  motion,
+  m,
   useScroll,
   useTransform,
 } from "motion/react";
@@ -58,7 +58,7 @@ export function HeroSection() {
   };
 
   return (
-    <motion.section
+    <m.section
       id="inicio"
       ref={sectionRef}
       className="page-container hero-section"
@@ -127,9 +127,10 @@ export function HeroSection() {
         </div>
       </div>
 
-      <motion.a
+      <m.a
         href="#projetos"
         className="hero-scroll"
+        aria-label="Continuar explorando: ir para projetos"
         animate={desktopMotion ? { y: [0, 6, 0] } : { y: 0 }}
         transition={
           desktopMotion
@@ -138,8 +139,8 @@ export function HeroSection() {
         }
       >
         <span>CONTINUE EXPLORANDO</span>
-        <ArrowDown size={15} />
-      </motion.a>
-    </motion.section>
+        <ArrowDown size={15} aria-hidden="true" />
+      </m.a>
+    </m.section>
   );
 }
