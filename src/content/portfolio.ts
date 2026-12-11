@@ -22,6 +22,8 @@ export const about = {
   technologies: ["Flutter", "Dart", "Node.js", "TypeScript", "React", "Angular", "MongoDB", "Redis", "Docker", "Jest", "Playwright", "PHP · Laravel"],
 };
 
+export type ProjectCategory = "mobile" | "backend" | "produto" | "integracao";
+
 export type Project = {
   title: string;
   company: string;
@@ -30,6 +32,8 @@ export type Project = {
   details: string[];
   tech: string[];
   icon: "portal" | "automation" | "mobile";
+  category: ProjectCategory;
+  featured?: boolean;
   image?: string; // URL de uma captura de tela autorizada
   repoUrl?: string; // repositório público no GitHub
 };
@@ -47,6 +51,7 @@ export const projects: Project[] = [
     ],
     tech: ["Flutter", "Dart", "BLoC", "Clean Architecture"],
     icon: "mobile",
+    category: "mobile",
     repoUrl: "https://github.com/JoaoFelipeDev/flutter-field-ops",
   },
   {
@@ -61,6 +66,7 @@ export const projects: Project[] = [
     ],
     tech: ["Node.js", "TypeScript", "TSyringe", "BullMQ"],
     icon: "automation",
+    category: "backend",
     repoUrl: "https://github.com/JoaoFelipeDev/arca-event-pipeline",
   },
   {
@@ -75,6 +81,8 @@ export const projects: Project[] = [
     ],
     tech: ["React", "TypeScript", "Supabase"],
     icon: "portal",
+    category: "produto",
+    featured: true,
     repoUrl: "https://github.com/JoaoFelipeDev/sistema_torre_forte",
   },
   {
@@ -89,6 +97,7 @@ export const projects: Project[] = [
     ],
     tech: ["TypeScript", "React", "Mercado Pago"],
     icon: "portal",
+    category: "produto",
     repoUrl: "https://github.com/JoaoFelipeDev/ja_aromaticas",
   },
   {
@@ -103,6 +112,7 @@ export const projects: Project[] = [
     ],
     tech: ["Node.js", "Shopify", "Airtable"],
     icon: "automation",
+    category: "integracao",
     repoUrl: "https://github.com/JoaoFelipeDev/webhook_box4pets",
   },
 ];

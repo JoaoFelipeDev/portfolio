@@ -1,21 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import {
   motion,
-  useMotionValue,
   useScroll,
-  useSpring,
   useTransform,
 } from "motion/react";
 import { ArrowDown, ArrowDownRight, ArrowUpRight, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Spotlight } from "@/components/ui/spotlight";
 import { TextReveal } from "@/components/ui/text-reveal";
 import { WordRotate } from "@/components/ui/word-rotate";
-import {
-  AnimatedSpan,
-  Terminal,
-  TypingAnimation,
-} from "@/components/ui/terminal";
+import { HeroTerminal } from "@/components/hero-terminal";
 import { profile } from "@/content/portfolio";
 import { springSoft } from "@/lib/motion";
 
@@ -23,14 +16,7 @@ const ROTATE_WORDS = ["Full-Stack", "Mobile", "IA", "Integrações"] as const;
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [spotlightOn, setSpotlightOn] = useState(false);
-
-  const mouseX = useMotionValue(0.55);
-  const mouseY = useMotionValue(0.35);
-  const smoothX = useSpring(mouseX, { stiffness: 90, damping: 28, mass: 0.6 });
-  const smoothY = useSpring(mouseY, { stiffness: 90, damping: 28, mass: 0.6 });
-  const spotlightLeft = useTransform(smoothX, (v) => `${v * 100}%`);
-  const spotlightTop = useTransform(smoothY, (v) => `${v * 100}%`);
+  const [desktopMotion, setDesktopMotion] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -41,26 +27,34 @@ export function HeroSection() {
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0.55]);
   const blur = useTransform(scrollYProgress, [0, 1], [0, 5]);
   const filter = useTransform(blur, (v) => (v < 0.15 ? "none" : `blur(${v}px)`));
-  const scrollMotionStyle = spotlightOn
+  const scrollMotionStyle = desktopMotion
     ? { scale, opacity, filter }
     : undefined;
 
   useEffect(() => {
     const media = window.matchMedia(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
     );
-    const sync = () => setSpotlightOn(media.matches);
+    const sync = () => setDesktopMotion(media.matches);
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
 
-  const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (!spotlightOn || !sectionRef.current) return;
+  const onMouseMove = (event: React.MouseEvent<HTMLElement>) => {
+    if (!desktopMotion || !sectionRef.current) return;
     const rect = sectionRef.current.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
-    mouseX.set((event.clientX - rect.left) / rect.width);
-    mouseY.set((event.clientY - rect.top) / rect.height);
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    sectionRef.current.style.setProperty("--x", `${x}%`);
+    sectionRef.current.style.setProperty("--y", `${y}%`);
+  };
+
+  const onMouseLeave = () => {
+    if (!sectionRef.current) return;
+    sectionRef.current.style.setProperty("--x", "58%");
+    sectionRef.current.style.setProperty("--y", "36%");
   };
 
   return (
@@ -69,20 +63,10 @@ export function HeroSection() {
       ref={sectionRef}
       className="page-container hero-section"
       style={scrollMotionStyle}
-      onPointerMove={onPointerMove}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
     >
-      {spotlightOn && (
-        <motion.div
-          className="hero-aceternity-spotlight"
-          aria-hidden="true"
-          style={{ left: spotlightLeft, top: spotlightTop }}
-        >
-          <Spotlight
-            fill="#D99B56"
-            className="-top-40 left-1/2 h-[180%] w-[160%] -translate-x-1/2 opacity-100 md:-top-28"
-          />
-        </motion.div>
-      )}
+      {desktopMotion && <div className="hero-mouse-spotlight" aria-hidden="true" />}
 
       <div className="hero-layout">
         <div className="hero-copy">
@@ -139,33 +123,16 @@ export function HeroSection() {
         </div>
 
         <div className="hero-terminal-wrap">
-          <Terminal className="hero-terminal">
-            <TypingAnimation className="text-[#D99B56]">$ whoami</TypingAnimation>
-            <AnimatedSpan className="text-muted-foreground">
-              {">"} joao-felipe — full-stack & mobile
-            </AnimatedSpan>
-            <TypingAnimation className="text-[#D99B56]">$ npm run build</TypingAnimation>
-            <AnimatedSpan className="text-[#D99B56]">
-              {">"} ✓ 7 anos de produção
-            </AnimatedSpan>
-            <TypingAnimation className="text-[#D99B56]">$ vercel deploy</TypingAnimation>
-            <AnimatedSpan className="text-[#D99B56]">
-              {">"} ✓ deploy ativo
-            </AnimatedSpan>
-          </Terminal>
+          <HeroTerminal />
         </div>
       </div>
 
       <motion.a
         href="#projetos"
         className="hero-scroll"
-        animate={
-          spotlightOn
-            ? { y: [0, 6, 0] }
-            : { y: 0 }
-        }
+        animate={desktopMotion ? { y: [0, 6, 0] } : { y: 0 }}
         transition={
-          spotlightOn
+          desktopMotion
             ? { duration: 2.2, repeat: Infinity, ease: "easeInOut" }
             : { duration: 0 }
         }

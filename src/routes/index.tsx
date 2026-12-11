@@ -1,12 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, Blocks, BriefcaseBusiness, Code2, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { HeroSection } from "@/components/hero-section";
 import { ProjectPreview } from "@/components/project-preview";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { profile, projects, about, experiences, education, type Project } from "@/content/portfolio";
+import { profile, projects, about, experiences, education, type Project, type ProjectCategory } from "@/content/portfolio";
+
+type ProjectFilter = "todos" | ProjectCategory;
+
+const PROJECT_FILTERS: { id: ProjectFilter; label: string }[] = [
+  { id: "todos", label: "Todos" },
+  { id: "mobile", label: "Mobile" },
+  { id: "backend", label: "Backend" },
+  { id: "produto", label: "Produto" },
+  { id: "integracao", label: "Integração" },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -27,6 +38,27 @@ function Index() {
   const [activeSection, setActiveSection] = useState("inicio");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [missingRepoOpen, setMissingRepoOpen] = useState(false);
+  const [projectFilter, setProjectFilter] = useState<ProjectFilter>("todos");
+
+  const filterCounts = useMemo(() => {
+    const counts: Record<ProjectFilter, number> = {
+      todos: projects.length,
+      mobile: 0,
+      backend: 0,
+      produto: 0,
+      integracao: 0,
+    };
+    for (const project of projects) counts[project.category] += 1;
+    return counts;
+  }, []);
+
+  const visibleProjects = useMemo(
+    () =>
+      projectFilter === "todos"
+        ? projects
+        : projects.filter((project) => project.category === projectFilter),
+    [projectFilter],
+  );
 
   const openProjectRepo = (project: Project) => {
     if (project.repoUrl) {
@@ -71,25 +103,61 @@ function Index() {
 
       <section id="projetos" className="section-block page-container">
         <div className="section-heading reveal"><div><p className="section-label"><span>01 /</span> PROJETOS</p><h2 className="font-display">Do código à experiência<span className="text-primary">.</span></h2></div><span className="section-side-note">Repositórios públicos no GitHub <ArrowDownRight size={20} /></span></div>
+        <div className="project-filters reveal" role="tablist" aria-label="Filtrar projetos">
+          {PROJECT_FILTERS.map((filter) => {
+            const active = projectFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`project-filter ${active ? "is-active" : ""}`}
+                onClick={() => setProjectFilter(filter.id)}
+              >
+                <span>{filter.label} ({filterCounts[filter.id]})</span>
+                {active && (
+                  <motion.span
+                    layoutId="underline"
+                    className="project-filter-underline"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
         <div className="projects-grid">
-          {projects.map((project, index) => <article className="project-card reveal" key={project.title}>
-            <button className="project-image-button" aria-label={`Abrir ${project.title} no GitHub`} onClick={() => openProjectRepo(project)}>
-              {project.image ? <img className="project-real-image" src={project.image} alt={`Captura de tela autorizada de ${project.title}`} loading="lazy" /> : <ProjectPreview kind={project.icon} />}
-              <span className="project-example-label">{project.image ? "CAPTURA" : "ILUSTRAÇÃO CONCEITUAL"}</span><span className="project-image-arrow"><ArrowUpRight size={22} /></span>
-            </button>
-            <div className="project-title-row"><h3>{project.title}</h3><span>0{index + 1}</span></div>
-            <div className="project-meta"><span>{project.company}</span><span>{project.period}</span></div>
-            <p className="project-description">{project.description}</p>
-            <div className="project-tags">{project.tech.map(tech => <span key={tech}>{tech}</span>)}</div>
-            <div className="project-links">
-              <Button variant="link" className="h-auto p-0" onClick={() => setSelectedProject(project)}>Ver detalhes <ArrowUpRight /></Button>
-              {project.repoUrl ? (
-                <a className="project-repo-link" href={project.repoUrl} target="_blank" rel="noopener noreferrer"><Github /> GitHub</a>
-              ) : (
-                <button type="button" className="project-repo-link" onClick={() => setMissingRepoOpen(true)}><BriefcaseBusiness /> Código privado</button>
-              )}
-            </div>
-          </article>)}
+          <AnimatePresence mode="popLayout">
+            {visibleProjects.map((project, index) => (
+              <motion.article
+                layout
+                className={`project-card reveal${project.featured ? " project-card--featured" : ""}`}
+                key={project.title}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                transition={{ duration: 0.28, ease: "easeOut" }}
+              >
+                <button className="project-image-button" aria-label={`Abrir ${project.title} no GitHub`} onClick={() => openProjectRepo(project)}>
+                  {project.image ? <img className="project-real-image" src={project.image} alt={`Captura de tela autorizada de ${project.title}`} loading="lazy" /> : <ProjectPreview kind={project.icon} />}
+                  <span className="project-example-label">{project.image ? "CAPTURA" : "ILUSTRAÇÃO CONCEITUAL"}</span><span className="project-image-arrow"><ArrowUpRight size={22} /></span>
+                </button>
+                <div className="project-title-row"><h3>{project.title}</h3><span>0{index + 1}</span></div>
+                <div className="project-meta"><span>{project.company}</span><span>{project.period}</span></div>
+                <p className="project-description">{project.description}</p>
+                <div className="project-tags">{project.tech.map(tech => <span key={tech}>{tech}</span>)}</div>
+                <div className="project-links">
+                  <Button variant="link" className="h-auto p-0" onClick={() => setSelectedProject(project)}>Ver detalhes <ArrowUpRight /></Button>
+                  {project.repoUrl ? (
+                    <a className="project-repo-link" href={project.repoUrl} target="_blank" rel="noopener noreferrer"><Github /> GitHub</a>
+                  ) : (
+                    <button type="button" className="project-repo-link" onClick={() => setMissingRepoOpen(true)}><BriefcaseBusiness /> Código privado</button>
+                  )}
+                </div>
+              </motion.article>
+            ))}
+          </AnimatePresence>
         </div>
       </section>
 
