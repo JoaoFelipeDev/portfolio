@@ -35,6 +35,24 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-amber: var(--amber);
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
 }
 
 :root {
@@ -334,14 +352,116 @@ h2.font-display { font-size: 36px; font-weight: 500; line-height: 1.2; }
 .project-links button svg { width: 12px; height: 12px; }
 .project-real-image { width: 100%; aspect-ratio: 1.2; object-fit: cover; }
 .about-section { background: var(--surface); margin-top: 26px; }
-.about-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 80px; }
-.about-icon { width: 85px; height: 85px; margin-top: 55px; color: var(--primary); }
-.about-copy h3 { font-size: 21px; font-weight: 500; margin-bottom: 24px; }
-.about-copy > p { font-size: 13px; line-height: 1.9; color: var(--muted-foreground); margin-bottom: 16px; }
-.about-interests { margin-top: 28px; }
-.about-interests > span, .tech-header { font-size: 8px; color: var(--muted-foreground); }
-.about-interests p { font-size: 12px; margin-top: 10px; color: var(--muted-foreground); }
-.career-header { display: flex; gap: 10px; align-items: center; margin-top: 31px; padding-top: 27px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 8px; }
+.about-heading { margin-bottom: 36px; }
+.about-heading h2 { margin-top: 10px; }
+.about-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-areas:
+    "intro metrics"
+    "intro integrations"
+    "stack stack";
+  gap: 14px;
+}
+.about-bento-cell {
+  border: 1px solid var(--border);
+  background: color-mix(in oklch, var(--surface-raised) 88%, transparent);
+  border-radius: 4px;
+  padding: 28px 26px;
+  min-width: 0;
+}
+.about-bento-intro { grid-area: intro; display: flex; flex-direction: column; justify-content: center; }
+.about-bento-intro h3 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.about-bento-intro p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted-foreground);
+  margin-bottom: 14px;
+}
+.about-bento-intro p:last-child { margin-bottom: 0; }
+.about-bento-metrics { grid-area: metrics; }
+.about-bento-integrations { grid-area: integrations; padding-bottom: 18px; }
+.about-bento-stack { grid-area: stack; padding-block: 18px; overflow: hidden; }
+.about-bento-label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 18px;
+}
+.about-metrics { list-style: none; display: grid; gap: 18px; margin: 0; padding: 0; }
+.about-metric-value {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+.about-metrics span { font-size: 12px; color: var(--muted-foreground); }
+.about-beam {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.about-beam-rows {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  gap: 22px;
+}
+.about-beam-row { display: flex; width: 100%; }
+.about-beam-row--center { justify-content: center; }
+.about-beam-row--targets { justify-content: space-between; gap: 8px; }
+.about-beam-node {
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, #d99b56 45%, var(--border));
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #d99b56 8%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.about-beam-node--sm {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 10px;
+  flex: 1 1 0;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+}
+.about-marquee { padding-inline: 0; }
+.about-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 14px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  background: color-mix(in oklch, var(--background) 55%, transparent);
+}
+.about-career { margin-top: 34px; }
+.career-header { display: flex; gap: 10px; align-items: center; padding-top: 8px; color: var(--muted-foreground); font-size: 8px; }
 .career-header svg { color: var(--primary); }
 .career-list { display: grid; gap: 15px; margin-top: 19px; }
 .career-item { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 15px; }
@@ -352,10 +472,6 @@ h2.font-display { font-size: 36px; font-weight: 500; line-height: 1.2; }
 .education-line { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: center; margin-top: 20px; padding: 14px; border: 1px solid var(--border); border-radius: 3px; }
 .education-line > svg { color: var(--primary); }
 .education-line > div { display: grid; gap: 4px; }
-.tech-header { display: flex; gap: 10px; align-items: center; margin-top: 34px; padding-top: 27px; border-top: 1px solid var(--border); }
-.tech-header svg { color: var(--primary); }
-.technology-list { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
-.technology-list span { border: 1px solid var(--border); padding: 8px 12px; border-radius: 3px; font-size: 10px; }
 .contact-section { padding-top: 105px; padding-bottom: 82px; }
 .contact-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 24px; align-items: center; }
 .contact-heading h2 { font-size: 64px; }
@@ -443,8 +559,25 @@ h2.font-display { font-size: 36px; font-weight: 500; line-height: 1.2; }
   .project-tags span { font-size: 9px; }
   .project-links button { font-size: 11px; }
   .about-section { margin-top: 0; }
-  .about-grid { grid-template-columns: minmax(0,1fr); gap: 35px; }
-  .about-icon { display: none; }
+  .about-heading { margin-bottom: 24px; }
+  .about-bento {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "intro"
+      "metrics"
+      "integrations"
+      "stack";
+    gap: 12px;
+  }
+  .about-bento-cell { padding: 22px 18px; }
+  .about-bento-intro h3 { font-size: 24px; }
+  .about-bento-intro p { font-size: 13px; }
+  .about-metric-value { font-size: 34px; }
+  .about-beam { min-height: 260px; }
+  .about-beam-rows { gap: 18px; }
+  .about-beam-row--targets { flex-wrap: wrap; justify-content: center; }
+  .about-beam-node--sm { flex: 1 1 calc(33% - 8px); min-width: 88px; }
+  .about-career { margin-top: 28px; }
   .contact-heading h2 { font-size: 36px; }
   .contact-arrow { width: 57px; height: 57px; }
   .contact-arrow svg { width: 36px; height: 36px; }

@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, Blocks, BriefcaseBusiness, Code2, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Github, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
+import { AboutSection } from "@/components/about-section";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { HeroSection } from "@/components/hero-section";
 import { ProjectPreview } from "@/components/project-preview";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { profile, projects, about, experiences, education, type Project, type ProjectCategory } from "@/content/portfolio";
+import { profile, projects, type Project, type ProjectCategory } from "@/content/portfolio";
 
 type ProjectFilter = "todos" | ProjectCategory;
 
@@ -161,21 +162,7 @@ function Index() {
         </div>
       </section>
 
-      <section id="sobre" className="section-block about-section">
-        <div className="page-container about-grid reveal">
-          <div><p className="section-label"><span>02 /</span> SOBRE MIM</p><h2 className="font-display">Além das<br />linhas de código<span className="text-primary">.</span></h2><Blocks className="about-icon" strokeWidth={1} aria-hidden="true" /></div>
-          <div className="about-copy">
-            <h3>Prazer, João Felipe.</h3>
-            {about.paragraphs.map(p => <p key={p}>{p}</p>)}
-            <div className="about-interests"><span>ÁREAS DE INTERESSE</span><p>{about.interests.join(" / ")}</p></div>
-            <div className="career-header"><BriefcaseBusiness size={16} /><span>EXPERIÊNCIA PROFISSIONAL</span></div>
-            <div className="career-list">{experiences.map(item => <div className="career-item" key={`${item.company}-${item.period}`}><div><strong>{item.role}</strong><span>{item.company} · {item.location}</span></div><span>{item.period}</span></div>)}</div>
-            <div className="education-line"><GraduationCap size={20} /><div><strong>{education.course}</strong><span>{education.school} · {education.period}</span></div></div>
-            <div className="tech-header"><Code2 size={16} /><span>TECNOLOGIAS & FERRAMENTAS</span></div>
-            <div className="technology-list">{about.technologies.map((tech, index) => <span key={`${tech}-${index}`}>{tech}</span>)}</div>
-          </div>
-        </div>
-      </section>
+      <AboutSection />
 
       <section id="contato" className="section-block page-container contact-section reveal">
         <div className="section-label"><span>03 /</span> CONTATO</div>

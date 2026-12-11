@@ -15,11 +15,25 @@ export const profile = {
 
 export const about = {
   paragraphs: [
-    "Sou engenheiro de software Full-Stack e especialista mobile, com 7 anos de experiência na construção, arquitetura e sustentação de aplicações web e móveis de alta criticidade. Tenho mais de 4 anos de atuação contínua com Flutter e Dart, além de experiência com sistemas corporativos B2B de larga escala.",
-    "Trabalho com integrações entre plataformas modernas e sistemas legados, mensageria assíncrona e automação de processos operacionais. Valorizo Clean Architecture, código testável e soluções escaláveis que tornam fluxos complexos mais simples e confiáveis.",
+    "Sou engenheiro de software Full-Stack e especialista mobile, com 7 anos na construção e sustentação de aplicações web e móveis de alta criticidade — e mais de 4 anos com Flutter e Dart em sistemas corporativos B2B.",
+    "Trabalho com integrações entre plataformas modernas e sistemas legados, mensageria assíncrona e automação. Valorizo Clean Architecture, código testável e soluções escaláveis que tornam fluxos complexos mais simples e confiáveis.",
   ],
   interests: ["Arquitetura de software", "Aplicativos mobile", "Automação de processos"],
-  technologies: ["Flutter", "Dart", "Node.js", "TypeScript", "React", "Angular", "MongoDB", "Redis", "Docker", "Jest", "Playwright", "PHP · Laravel"],
+  technologies: [
+    "Flutter",
+    "Dart",
+    "Node.js",
+    "TypeScript",
+    "React",
+    "Angular",
+    "MongoDB",
+    "Redis",
+    "Docker",
+    "Jest",
+    "Playwright",
+    "PHP",
+    "Laravel",
+  ],
 };
 
 export type ProjectCategory = "mobile" | "backend" | "produto" | "integracao";
