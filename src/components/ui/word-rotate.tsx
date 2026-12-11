@@ -40,16 +40,16 @@ export function WordRotate({
   }, [words, duration])
 
   return (
-    <div className="overflow-hidden py-2">
+    <div className={cn("overflow-hidden py-2", className)}>
       <MotionConfig reducedMotion="user">
         <AnimatePresence mode="wait">
-          <motion.h1
+          <motion.span
             key={words[index]}
-            className={cn(className)}
+            className="inline-block w-full"
             {...motionProps}
           >
             {words[index]}
-          </motion.h1>
+          </motion.span>
         </AnimatePresence>
       </MotionConfig>
     </div>

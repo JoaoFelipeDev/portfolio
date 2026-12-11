@@ -7,12 +7,19 @@ import {
 import { motion, MotionValue, useScroll, useTransform } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import { prefersReducedMotion, springSoft } from "@/lib/motion"
 
 export interface TextRevealProps extends ComponentPropsWithoutRef<"div"> {
   children: string
+  /** scroll = sticky reveal on scroll; inline = mount stagger (hero) */
+  variant?: "scroll" | "inline"
 }
 
-export const TextReveal: FC<TextRevealProps> = ({ children, className }) => {
+export const TextReveal: FC<TextRevealProps> = ({
+  children,
+  className,
+  variant = "scroll",
+}) => {
   const sectionRef = useRef<HTMLDivElement | null>(null)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -23,6 +30,28 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className }) => {
   }
 
   const words = children.split(" ")
+  const reduce = prefersReducedMotion()
+
+  if (variant === "inline") {
+    return (
+      <span className={cn("hero-inline-reveal", className)}>
+        {words.map((word, i) => (
+          <motion.span
+            key={`${word}-${i}`}
+            className="hero-inline-word"
+            initial={reduce ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              ...springSoft,
+              delay: reduce ? 0 : 0.12 + i * 0.09,
+            }}
+          >
+            {word}
+          </motion.span>
+        ))}
+      </span>
+    )
+  }
 
   return (
     <div ref={sectionRef} className={cn("relative z-0 h-[200vh]", className)}>

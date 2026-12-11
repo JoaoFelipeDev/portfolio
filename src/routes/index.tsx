@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Blocks, BriefcaseBusiness, Code2, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Blocks, BriefcaseBusiness, Code2, Github, GraduationCap, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { HeroSection } from "@/components/hero-section";
 import { ProjectPreview } from "@/components/project-preview";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { profile, projects, about, experiences, education, type Project } from "@/content/portfolio";
@@ -26,7 +27,6 @@ function Index() {
   const [activeSection, setActiveSection] = useState("inicio");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [missingRepoOpen, setMissingRepoOpen] = useState(false);
-  const heroRef = useRef<HTMLElement>(null);
 
   const openProjectRepo = (project: Project) => {
     if (project.repoUrl) {
@@ -49,60 +49,6 @@ function Index() {
     return () => { observer.disconnect(); sections.disconnect(); document.documentElement.classList.remove("js"); };
   }, []);
 
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionQuery.matches) return;
-
-    let frame = 0;
-    let active = false;
-    let targetX = 50;
-    let targetY = 40;
-    let currentX = 50;
-    let currentY = 40;
-
-    const tick = () => {
-      currentX += (targetX - currentX) * 0.14;
-      currentY += (targetY - currentY) * 0.14;
-      hero.style.setProperty("--spotlight-x", `${currentX}%`);
-      hero.style.setProperty("--spotlight-y", `${currentY}%`);
-
-      if (Math.abs(targetX - currentX) > 0.08 || Math.abs(targetY - currentY) > 0.08) {
-        frame = requestAnimationFrame(tick);
-        return;
-      }
-      frame = 0;
-    };
-
-    const onMove = (event: PointerEvent) => {
-      const rect = hero.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      targetX = ((event.clientX - rect.left) / rect.width) * 100;
-      targetY = ((event.clientY - rect.top) / rect.height) * 100;
-      if (!active) {
-        active = true;
-        hero.classList.add("is-spotlight-active");
-      }
-      if (!frame) frame = requestAnimationFrame(tick);
-    };
-
-    const onLeave = () => {
-      active = false;
-      hero.classList.remove("is-spotlight-active");
-    };
-
-    hero.addEventListener("pointermove", onMove);
-    hero.addEventListener("pointerleave", onLeave);
-    return () => {
-      cancelAnimationFrame(frame);
-      hero.removeEventListener("pointermove", onMove);
-      hero.removeEventListener("pointerleave", onLeave);
-      hero.classList.remove("is-spotlight-active");
-    };
-  }, []);
-
   return <>
     <a href="#conteudo" className="skip-link">Ir para o conteúdo</a>
     <header className="site-header">
@@ -121,17 +67,7 @@ function Index() {
       {menuOpen && <nav id="mobile-navigation" className="mobile-nav page-container" aria-label="Navegação móvel">{navigation.map(item => <a href={`#${item.id}`} onClick={() => setMenuOpen(false)} key={item.id}>{item.label}<ArrowUpRight size={18} /></a>)}</nav>}
     </header>
     <main id="conteudo">
-      <section id="inicio" ref={heroRef} className="page-container hero-section">
-        <div className="hero-spotlight" aria-hidden="true" />
-        <div className="hero-copy">
-          <p className="hero-greeting"><span className="greeting-line" />{profile.greeting}</p>
-          <h1 className="hero-title font-display">Full-Stack & Mobile.<br />Criando experiências<br /><span className="text-primary">digitais.</span></h1>
-          <p className="hero-description">{profile.tagline}</p>
-          <div className="mt-9 flex flex-wrap gap-3"><Button variant="portfolio" size="lg" asChild><a href="#projetos">Ver projetos <ArrowDownRight /></a></Button><Button variant="portfolioOutline" size="lg" asChild><a href="#contato">Entrar em contato <ArrowUpRight /></a></Button></div>
-          <div className="hero-bottom"><Code2 size={16} /><span>{profile.role}</span></div>
-        </div>
-        <a href="#projetos" className="hero-scroll"><span>CONTINUE EXPLORANDO</span><ArrowDown size={15} /></a>
-      </section>
+      <HeroSection />
 
       <section id="projetos" className="section-block page-container">
         <div className="section-heading reveal"><div><p className="section-label"><span>01 /</span> PROJETOS</p><h2 className="font-display">Do código à experiência<span className="text-primary">.</span></h2></div><span className="section-side-note">Repositórios públicos no GitHub <ArrowDownRight size={20} /></span></div>
