@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Github, Linkedin, Mail, MapPin, Menu, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Github, Linkedin, Menu, X } from "lucide-react";
 import { AboutSection } from "@/components/about-section";
+import { ContactSection } from "@/components/contact-section";
+import { ExperienceSection } from "@/components/experience-section";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { HeroSection } from "@/components/hero-section";
 import { ProjectPreview } from "@/components/project-preview";
-import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { profile, projects, type Project, type ProjectCategory } from "@/content/portfolio";
 
 type ProjectFilter = "todos" | ProjectCategory;
@@ -32,7 +33,13 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const navigation = [{ id: "inicio", label: "Início" }, { id: "projetos", label: "Projetos" }, { id: "sobre", label: "Sobre" }, { id: "contato", label: "Contato" }];
+const navigation = [
+  { id: "inicio", label: "Início" },
+  { id: "projetos", label: "Projetos" },
+  { id: "sobre", label: "Sobre" },
+  { id: "experiencia", label: "Experiência" },
+  { id: "contato", label: "Contato" },
+];
 
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -163,17 +170,13 @@ function Index() {
       </section>
 
       <AboutSection />
-
-      <section id="contato" className="section-block page-container contact-section reveal">
-        <div className="section-label"><span>03 /</span> CONTATO</div>
-        <div className="contact-heading"><h2 className="font-display">Vamos construir<br />algo <span className="text-primary">juntos?</span></h2><a href={`mailto:${profile.email}`} className="contact-arrow" aria-label="Enviar e-mail para João Felipe"><ArrowUpRight strokeWidth={1} /></a></div>
-        <div className="contact-bottom">
-          <div><p className="text-muted-foreground">Tem uma ideia ou um projeto em mente?</p><a className="email-link link-underline" href={`mailto:${profile.email}`}><Mail size={19} />{profile.email}<ArrowUpRight size={19} /></a><p className="contact-location"><MapPin size={14} />{profile.location}</p></div>
-          <div className="contact-socials"><Button variant="ghost" asChild><a href={profile.github} target="_blank" rel="noopener noreferrer"><Github /> GitHub <ArrowUpRight /></a></Button><Button variant="ghost" asChild><a href={profile.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin /> LinkedIn <ArrowUpRight /></a></Button><Button variant="ghost" asChild><a href={profile.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> WhatsApp <ArrowUpRight /></a></Button></div>
-        </div>
-      </section>
+      <ExperienceSection />
+      <ContactSection />
     </main>
-    <footer className="page-container footer"><span>© 2026 João Felipe</span><span className="hidden sm:inline">Feito com intenção. Escrito em código.</span><a href="#inicio" className="link-underline">Voltar ao topo <ArrowUpRight size={14} /></a></footer>
+    <footer className="page-container footer">
+      <span>© 2026 João Felipe</span>
+      <a href="#inicio" className="link-underline">Topo</a>
+    </footer>
     <Dialog open={selectedProject !== null} onOpenChange={open => { if (!open) setSelectedProject(null); }}>
       <DialogContent className="project-dialog">{selectedProject && <>
         <DialogTitle>{selectedProject.title}</DialogTitle>

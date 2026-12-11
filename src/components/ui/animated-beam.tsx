@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useId, useState, type RefObject } from "react"
-import { motion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 
 export interface AnimatedBeamProps {
   className?: string
-  containerRef: RefObject<HTMLElement | null> // Container ref
+  containerRef: RefObject<HTMLElement | null>
   fromRef: RefObject<HTMLElement | null>
   toRef: RefObject<HTMLElement | null>
   curvature?: number
@@ -25,6 +25,8 @@ export interface AnimatedBeamProps {
   startYOffset?: number
   endXOffset?: number
   endYOffset?: number
+  /** Raio do ponto que viaja pelo conector. */
+  dotSize?: number
 }
 
 export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
@@ -33,26 +35,27 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
   fromRef,
   toRef,
   curvature = 0,
-  reverse = false, // Include the reverse prop
-  duration = 5,
+  reverse = false,
+  duration = 2,
   delay = 0,
-  pathColor = "gray",
-  pathWidth = 2,
-  pathOpacity = 0.2,
-  gradientStartColor = "#ffaa40",
-  gradientStopColor = "#9c40ff",
+  pathColor = "#D99B56",
+  pathWidth = 3,
+  pathOpacity = 0.55,
+  gradientStartColor = "#D99B56",
+  gradientStopColor = "#F0C48A",
   repeat = Infinity,
   repeatDelay = 0,
   startXOffset = 0,
   startYOffset = 0,
   endXOffset = 0,
   endYOffset = 0,
+  dotSize = 5,
 }) => {
   const id = useId()
+  const reduceMotion = useReducedMotion()
   const [pathD, setPathD] = useState("")
   const [svgDimensions, setSvgDimensions] = useState({ width: 0, height: 0 })
 
-  // Calculate the gradient coordinates based on the reverse prop
   const gradientCoordinates = reverse
     ? {
         x1: ["90%", "-10%"],
@@ -88,27 +91,21 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
           rectB.top - containerRect.top + rectB.height / 2 + endYOffset
 
         const controlY = startY - curvature
-        const d = `M ${startX},${startY} Q ${
-          (startX + endX) / 2
-        },${controlY} ${endX},${endY}`
+        const d = `M ${startX},${startY} Q ${(startX + endX) / 2},${controlY} ${endX},${endY}`
         setPathD(d)
       }
     }
 
-    // Initialize ResizeObserver
     const resizeObserver = new ResizeObserver(() => {
       updatePath()
     })
 
-    // Observe the container element
     if (containerRef.current) {
       resizeObserver.observe(containerRef.current)
     }
 
-    // Call the updatePath initially to set the initial path
     updatePath()
 
-    // Clean up the observer on component unmount
     return () => {
       resizeObserver.disconnect()
     }
@@ -123,6 +120,9 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
     endYOffset,
   ])
 
+  const motionDuration = reduceMotion ? 0 : duration
+  const motionRepeat = reduceMotion ? 0 : repeat
+
   return (
     <svg
       fill="none"
@@ -134,7 +134,57 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
         className
       )}
       viewBox={`0 0 ${svgDimensions.width} ${svgDimensions.height}`}
+      aria-hidden="true"
     >
+      <defs>
+        <filter
+          id={`beam-glow-${id}`}
+          x="-80%"
+          y="-80%"
+          width="260%"
+          height="260%"
+        >
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <motion.linearGradient
+          className="transform-gpu"
+          id={id}
+          gradientUnits="userSpaceOnUse"
+          initial={{
+            x1: "0%",
+            x2: "0%",
+            y1: "0%",
+            y2: "0%",
+          }}
+          animate={
+            reduceMotion
+              ? undefined
+              : {
+                  x1: gradientCoordinates.x1,
+                  x2: gradientCoordinates.x2,
+                  y1: gradientCoordinates.y1,
+                  y2: gradientCoordinates.y2,
+                }
+          }
+          transition={{
+            delay,
+            duration: motionDuration,
+            ease: [0.16, 1, 0.3, 1],
+            repeat: motionRepeat,
+            repeatDelay,
+          }}
+        >
+          <stop stopColor={gradientStartColor} stopOpacity="0" />
+          <stop stopColor={gradientStartColor} />
+          <stop offset="32.5%" stopColor={gradientStopColor} />
+          <stop offset="100%" stopColor={gradientStopColor} stopOpacity="0" />
+        </motion.linearGradient>
+      </defs>
+
       <path
         d={pathD}
         stroke={pathColor}
@@ -144,46 +194,29 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
       />
       <path
         d={pathD}
-        strokeWidth={pathWidth}
+        strokeWidth={pathWidth + 1}
         stroke={`url(#${id})`}
-        strokeOpacity="1"
+        strokeOpacity={reduceMotion ? 0.85 : 1}
         strokeLinecap="round"
       />
-      <defs>
-        <motion.linearGradient
-          className="transform-gpu"
-          id={id}
-          gradientUnits={"userSpaceOnUse"}
-          initial={{
-            x1: "0%",
-            x2: "0%",
-            y1: "0%",
-            y2: "0%",
-          }}
-          animate={{
-            x1: gradientCoordinates.x1,
-            x2: gradientCoordinates.x2,
-            y1: gradientCoordinates.y1,
-            y2: gradientCoordinates.y2,
-          }}
-          transition={{
-            delay,
-            duration,
-            ease: [0.16, 1, 0.3, 1], // https://easings.net/#easeOutExpo
-            repeat,
-            repeatDelay,
-          }}
+
+      {pathD && !reduceMotion ? (
+        <circle
+          key={`dot-${pathD}-${duration}-${delay}`}
+          r={dotSize}
+          fill={gradientStartColor}
+          filter={`url(#beam-glow-${id})`}
         >
-          <stop stopColor={gradientStartColor} stopOpacity="0"></stop>
-          <stop stopColor={gradientStartColor}></stop>
-          <stop offset="32.5%" stopColor={gradientStopColor}></stop>
-          <stop
-            offset="100%"
-            stopColor={gradientStopColor}
-            stopOpacity="0"
-          ></stop>
-        </motion.linearGradient>
-      </defs>
+          <animateMotion
+            dur={`${duration}s`}
+            begin={`${delay}s`}
+            repeatCount="indefinite"
+            path={pathD}
+            rotate="auto"
+          />
+        </circle>
+      ) : null}
+
     </svg>
   )
 }

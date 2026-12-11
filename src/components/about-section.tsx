@@ -1,10 +1,9 @@
 import { forwardRef, useRef, type ReactNode } from "react";
-import { BriefcaseBusiness, GraduationCap } from "lucide-react";
 
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 import { Marquee } from "@/components/ui/marquee";
 import { NumberTicker } from "@/components/ui/number-ticker";
-import { about, education, experiences, projects } from "@/content/portfolio";
+import { about, projects } from "@/content/portfolio";
 import { cn } from "@/lib/utils";
 
 const METRICS = [
@@ -64,57 +63,72 @@ function AboutIntegrationsBeam() {
         fromRef={flutterRef}
         toRef={nodeRef}
         curvature={0}
-        pathColor="#3d2e1c"
+        pathColor={amber}
+        pathWidth={3}
+        pathOpacity={0.45}
         gradientStartColor={amber}
-        gradientStopColor={amber}
-        duration={3.2}
+        gradientStopColor="#F0C48A"
+        duration={2}
+        dotSize={5}
       />
       <AnimatedBeam
         containerRef={containerRef}
         fromRef={nodeRef}
         toRef={supabaseRef}
         curvature={0}
-        delay={0.15}
-        pathColor="#3d2e1c"
+        delay={0.25}
+        pathColor={amber}
+        pathWidth={3}
+        pathOpacity={0.45}
         gradientStartColor={amber}
-        gradientStopColor={amber}
-        duration={3.2}
+        gradientStopColor="#F0C48A"
+        duration={2}
+        dotSize={5}
       />
       <AnimatedBeam
         containerRef={containerRef}
         fromRef={supabaseRef}
         toRef={mercadoRef}
         curvature={48}
-        delay={0.3}
+        delay={0.45}
         endYOffset={-4}
-        pathColor="#3d2e1c"
+        pathColor={amber}
+        pathWidth={3}
+        pathOpacity={0.45}
         gradientStartColor={amber}
-        gradientStopColor={amber}
-        duration={3.4}
+        gradientStopColor="#F0C48A"
+        duration={2}
+        dotSize={4.5}
       />
       <AnimatedBeam
         containerRef={containerRef}
         fromRef={supabaseRef}
         toRef={shopifyRef}
         curvature={18}
-        delay={0.4}
-        pathColor="#3d2e1c"
+        delay={0.6}
+        pathColor={amber}
+        pathWidth={3}
+        pathOpacity={0.45}
         gradientStartColor={amber}
-        gradientStopColor={amber}
-        duration={3.4}
+        gradientStopColor="#F0C48A"
+        duration={2}
+        dotSize={4.5}
       />
       <AnimatedBeam
         containerRef={containerRef}
         fromRef={supabaseRef}
         toRef={airtableRef}
         curvature={48}
-        delay={0.5}
+        delay={0.75}
         endYOffset={-4}
         reverse
-        pathColor="#3d2e1c"
+        pathColor={amber}
+        pathWidth={3}
+        pathOpacity={0.45}
         gradientStartColor={amber}
-        gradientStopColor={amber}
-        duration={3.4}
+        gradientStopColor="#F0C48A"
+        duration={2}
+        dotSize={4.5}
       />
     </div>
   );
@@ -173,35 +187,6 @@ export function AboutSection() {
               ))}
             </Marquee>
           </article>
-        </div>
-
-        <div className="about-career reveal">
-          <div className="career-header">
-            <BriefcaseBusiness size={16} />
-            <span>EXPERIÊNCIA PROFISSIONAL</span>
-          </div>
-          <div className="career-list">
-            {experiences.map((item) => (
-              <div className="career-item" key={`${item.company}-${item.period}`}>
-                <div>
-                  <strong>{item.role}</strong>
-                  <span>
-                    {item.company} · {item.location}
-                  </span>
-                </div>
-                <span>{item.period}</span>
-              </div>
-            ))}
-          </div>
-          <div className="education-line">
-            <GraduationCap size={20} />
-            <div>
-              <strong>{education.course}</strong>
-              <span>
-                {education.school} · {education.period}
-              </span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
